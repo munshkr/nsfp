@@ -20,7 +20,7 @@
 
 using namespace std;
 
-#define RETURN_ERR(expr)                                                       \
+#define NSFP_RETURN_ERR(expr)                                                  \
   do {                                                                         \
     gme_err_t err_ = (expr);                                                   \
     if (err_)                                                                  \
@@ -72,7 +72,7 @@ gme_err_t Player::load_file(const string &path) {
 
   stop();
 
-  RETURN_ERR(gme_open_file(path.c_str(), &emu_, sample_rate));
+  NSFP_RETURN_ERR(gme_open_file(path.c_str(), &emu_, sample_rate));
 
   char m3u_path[256 + 5];
   strncpy(m3u_path, path.c_str(), 256);
@@ -93,11 +93,11 @@ gme_err_t Player::start_track(int track, bool dry_run) {
   if (emu_) {
     gme_free_info(track_info_);
     track_info_ = nullptr;
-    RETURN_ERR(gme_track_info(emu_, &track_info_, track));
+    NSFP_RETURN_ERR(gme_track_info(emu_, &track_info_, track));
 
     // Sound must not be running when operating on emulator
     sound_stop();
-    RETURN_ERR(gme_start_track(emu_, track));
+    NSFP_RETURN_ERR(gme_start_track(emu_, track));
 
     // Calculate track length
     if (track_info_->length <= 0)
