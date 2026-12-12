@@ -28,7 +28,7 @@
 #define PRINTF(...) printf(__VA_ARGS__)
 #endif
 
-#include "cxxopts.h"
+#include "cxxopts.hpp"
 #include "player.h"
 
 using namespace std;
@@ -230,7 +230,7 @@ int main(int argc, const char *argv[]) {
 
     return 0;
 
-  } catch (const cxxopts::OptionException &e) {
+  } catch (const cxxopts::exceptions::exception &e) {
     cerr << "error parsing options: " << e.what() << endl;
     return 1;
   }
