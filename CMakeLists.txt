@@ -1,24 +1,31 @@
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_CXX_STANDARD 11)
-set(CMAKE_CXX_FLAGS "-O3 -Wall -Wextra")
+project(nsfp VERSION 0.1 LANGUAGES CXX)
 
-find_package(SDL2 REQUIRED)
-# FIXME Add find_package for libgme
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-option(NCURSES "Use ncurses" ON)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+option(CURSES "Use ncurses for keyboard controls" ON)
+
+find_package(SDL2 REQUIRED CONFIG)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GME REQUIRED IMPORTED_TARGET libgme)
+
+add_executable(nsfp src/main.cc src/player.cc)
+target_compile_options(nsfp PRIVATE -Wall -Wextra)
+target_link_libraries(nsfp PRIVATE SDL2::SDL2 PkgConfig::GME)
 
 if(CURSES)
-  message("-- Use ncurses")
-  add_definitions(-DCURSES)
-  set(CURSES_USE_NCURSES TRUE)
+  message(STATUS "Use ncurses")
+  set(CURSES_NEED_NCURSES TRUE)
   find_package(Curses REQUIRED)
-endif(CURSES)
+  target_compile_definitions(nsfp PRIVATE CURSES)
+  target_include_directories(nsfp PRIVATE ${CURSES_INCLUDE_DIRS})
+  target_link_libraries(nsfp PRIVATE ${CURSES_LIBRARIES})
+endif()
 
-set(SRC src/main.cc
-        src/player.cc)
-
-add_executable(nsfp ${SRC})
-target_link_libraries(nsfp LINK_PUBLIC ${CURSES_LIBRARIES} ${SDL2_LIBRARIES} gme)
-
-install (TARGETS nsfp DESTINATION bin)
+install(TARGETS nsfp DESTINATION bin)
