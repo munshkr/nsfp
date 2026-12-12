@@ -72,7 +72,7 @@ void start_track(Player *player, int track, bool dry_run = false) {
     PRINTF("Dumper:    %s\n", info.dumper);
 
   char title[512];
-  sprintf(title, "%s: %d/%d %s (%ld:%02ld)", game, track + 1,
+  snprintf(title, sizeof(title), "%s: %d/%d %s (%ld:%02ld)", game, track + 1,
       player->track_count(), player->track_info().song,
       seconds / 60, seconds % 60);
 
