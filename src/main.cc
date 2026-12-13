@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <iostream>
 #include <string>
 
@@ -118,8 +118,8 @@ int main(int argc, const char *argv[]) {
     int track = result["track"].as<int>();
     bool single = result["single"].as<bool>();
 
-    if (SDL_Init(SDL_INIT_AUDIO) < 0) {
-      cerr << "Failed to initialize SDL" << endl;
+    if (!SDL_Init(SDL_INIT_AUDIO)) {
+      cerr << "Failed to initialize SDL: " << SDL_GetError() << endl;
       return 1;
     }
     atexit(SDL_Quit);

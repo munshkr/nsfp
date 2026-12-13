@@ -172,18 +172,28 @@ void Player::fill_buffer(void *data, sample_t *out, int count) {
   }
 }
 
-// Sound output driver using SDL
+// Sound output driver using SDL3
 
-#include "SDL2/SDL.h"
+#include <SDL3/SDL.h>
+#include <vector>
 
 static sound_callback_t sound_callback;
 static void *sound_callback_data;
+static SDL_AudioStream *audio_stream;
+static std::vector<short> audio_buf;
 
-static void sdl_callback(void *data, Uint8 *out, int count) {
-  if (data) {
-  }; // ignore unused variable warning
-  if (sound_callback)
-    sound_callback(sound_callback_data, (short *)out, count / 2);
+static void SDLCALL sdl_callback(void *, SDL_AudioStream *stream,
+                                 int additional_amount, int) {
+  if (!sound_callback || additional_amount <= 0)
+    return;
+
+  // Number of 16-bit samples requested, rounded up to whole stereo frames
+  int count = (additional_amount / (int)sizeof(short) + 1) & ~1;
+  if ((int)audio_buf.size() < count)
+    audio_buf.resize(count);
+
+  sound_callback(sound_callback_data, audio_buf.data(), count);
+  SDL_PutAudioStreamData(stream, audio_buf.data(), count * sizeof(short));
 }
 
 static const char *sound_init(long sample_rate, int buf_size,
@@ -191,15 +201,22 @@ static const char *sound_init(long sample_rate, int buf_size,
   sound_callback = cb;
   sound_callback_data = data;
 
-  static SDL_AudioSpec as; // making static clears all fields to 0
-  as.freq = sample_rate;
-  as.format = AUDIO_S16SYS;
-  as.channels = 2;
-  as.callback = sdl_callback;
-  as.samples = buf_size;
-  if (SDL_OpenAudio(&as, 0) < 0) {
+  // Requested device buffer size, in sample frames
+  char frames[16];
+  SDL_snprintf(frames, sizeof(frames), "%d", buf_size);
+  SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, frames);
+
+  SDL_AudioSpec spec;
+  spec.format = SDL_AUDIO_S16;
+  spec.channels = 2;
+  spec.freq = (int)sample_rate;
+
+  // Device starts paused
+  audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
+                                           &spec, sdl_callback, nullptr);
+  if (!audio_stream) {
     const char *err = SDL_GetError();
-    if (!err)
+    if (!err || !*err)
       err = "Couldn't open SDL audio";
     return err;
   }
@@ -207,17 +224,25 @@ static const char *sound_init(long sample_rate, int buf_size,
   return 0;
 }
 
-static void sound_start() { SDL_PauseAudio(false); }
+static void sound_start() {
+  if (audio_stream)
+    SDL_ResumeAudioStreamDevice(audio_stream);
+}
 
 static void sound_stop() {
-  SDL_PauseAudio(true);
+  if (!audio_stream)
+    return;
 
-  // be sure audio thread is not active
-  SDL_LockAudio();
-  SDL_UnlockAudio();
+  SDL_PauseAudioStreamDevice(audio_stream);
+
+  // Be sure audio callback is not active, and drop any queued audio
+  SDL_LockAudioStream(audio_stream);
+  SDL_ClearAudioStream(audio_stream);
+  SDL_UnlockAudioStream(audio_stream);
 }
 
 static void sound_cleanup() {
   sound_stop();
-  SDL_CloseAudio();
+  SDL_DestroyAudioStream(audio_stream);
+  audio_stream = nullptr;
 }

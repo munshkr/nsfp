@@ -11,13 +11,13 @@ endif()
 
 option(CURSES "Use ncurses for keyboard controls" ON)
 
-find_package(SDL2 REQUIRED CONFIG)
+find_package(SDL3 REQUIRED CONFIG COMPONENTS SDL3)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GME REQUIRED IMPORTED_TARGET libgme)
 
 add_executable(nsfp src/main.cc src/player.cc)
 target_compile_options(nsfp PRIVATE -Wall -Wextra)
-target_link_libraries(nsfp PRIVATE SDL2::SDL2 PkgConfig::GME)
+target_link_libraries(nsfp PRIVATE SDL3::SDL3 PkgConfig::GME)
 
 if(CURSES)
   message(STATUS "Use ncurses")
