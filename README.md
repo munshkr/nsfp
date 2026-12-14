@@ -14,7 +14,7 @@ Usage:
 
       --input arg  Input file
   -i, --info       Only show info (default: false)
-  -t, --track arg  Start playing from track NUM (default: 0)
+  -t, --track arg  Start playing from a specific track (default: 1)
   -s, --single     Stop after playing current track (default: false)
   -h, --help       Print this message (default: false)
 ```
@@ -42,12 +42,40 @@ When running you can also use the following key to control the player:
 
 ## Dependencies
 
-On Debian/Ubuntu you need a recent GCC compiler, and the development files
-forSDL 2.0 and Game Music Emu:
+You need a C++17 compiler, CMake (3.16 or newer), pkg-config, and the
+development files for [SDL 3](https://libsdl.org/),
+[Game Music Emu](https://github.com/libgme/game-music-emu) and ncurses.
+
+### Linux
+
+On Debian 13 (trixie) / Ubuntu 25.04 or newer:
 
 ```
-sudo apt-get install build-essential libsdl2-dev libgme-dev libncurses-dev
+sudo apt-get install build-essential cmake pkg-config libsdl3-dev libgme-dev libncurses-dev
 ```
+
+On Fedora:
+
+```
+sudo dnf install gcc-c++ cmake pkgconf SDL3-devel game-music-emu-devel ncurses-devel
+```
+
+On Arch Linux:
+
+```
+sudo pacman -S base-devel cmake pkgconf sdl3 libgme ncurses
+```
+
+### macOS
+
+Install the Xcode Command Line Tools (`xcode-select --install`) and then, with
+[Homebrew](https://brew.sh/):
+
+```
+brew install cmake pkgconf sdl3 game-music-emu
+```
+
+ncurses is already provided by macOS.
 
 
 ## Install
@@ -60,13 +88,22 @@ make
 sudo make install
 ```
 
+This installs `nsfp` into `/usr/local/bin`. To install it somewhere else
+without `sudo`, for example under your home directory:
+
+```
+mkdir -p build && cd build
+cmake -DCMAKE_INSTALL_PREFIX=$HOME/.local ..
+make install
+```
+
 ### Disable ncurses
 
 nsfp uses the `ncurses` library for key handling. You can disable it by passing
 `-DCURSES=OFF` on the cmake line:
 
 ```
-mkdir build && cd build
+mkdir -p build && cd build
 cmake -DCURSES=OFF ..
 make
 sudo make install
