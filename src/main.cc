@@ -129,6 +129,9 @@ int main(int argc, const char *argv[]) {
     int track = result["track"].as<int>();
     bool single = result["single"].as<bool>();
 
+    // SDL would turn Ctrl+C into a quit event, which is never read here.
+    // Keep the default handlers (ncurses restores the terminal on SIGINT).
+    SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
     if (!SDL_Init(SDL_INIT_AUDIO)) {
       cerr << "Failed to initialize SDL: " << SDL_GetError() << endl;
       return 1;
