@@ -35,6 +35,7 @@ typedef void (*sound_callback_t)(void *data, short *out, int count);
 static const char *sound_init(long sample_rate, int buf_size, sound_callback_t,
                               void *data);
 static void sound_start();
+static void sound_pause();
 static void sound_stop();
 static void sound_cleanup();
 
@@ -120,14 +121,14 @@ gme_err_t Player::start_track(int track, bool dry_run) {
 void Player::pause(bool b) {
   paused_ = b;
   if (b)
-    sound_stop();
+    sound_pause();
   else
     sound_start();
 }
 
 void Player::suspend() {
   if (!paused_)
-    sound_stop();
+    sound_pause();
 }
 
 void Player::resume() {
@@ -229,16 +230,23 @@ static void sound_start() {
     SDL_ResumeAudioStreamDevice(audio_stream);
 }
 
-static void sound_stop() {
+// Pause output, keeping any queued audio so that resuming loses nothing
+static void sound_pause() {
   if (!audio_stream)
     return;
 
   SDL_PauseAudioStreamDevice(audio_stream);
 
-  // Be sure audio callback is not active, and drop any queued audio
+  // Be sure audio callback is not active
   SDL_LockAudioStream(audio_stream);
-  SDL_ClearAudioStream(audio_stream);
   SDL_UnlockAudioStream(audio_stream);
+}
+
+// Pause output and drop any queued audio, e.g. before switching tracks
+static void sound_stop() {
+  sound_pause();
+  if (audio_stream)
+    SDL_ClearAudioStream(audio_stream);
 }
 
 static void sound_cleanup() {
