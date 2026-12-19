@@ -44,7 +44,12 @@ void start_track(Player *player, int track, bool dry_run = false) {
 
   // Start first track
   if (auto err = player->start_track(track, dry_run)) {
-    PRINTF("Player error: %s\n", err);
+#ifdef CURSES
+    // Restore the terminal first, so the error stays visible
+    if (use_curses)
+      endwin();
+#endif
+    cerr << "Player error: " << err << endl;
     exit(1);
   }
 
