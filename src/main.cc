@@ -168,8 +168,6 @@ int main(int argc, const char *argv[]) {
       keypad(stdscr, TRUE);
       timeout(1000);
     }
-
-    bool playing = true;
 #endif
 
     bool running = true;
@@ -201,17 +199,10 @@ int main(int argc, const char *argv[]) {
           start_track(player, track);
           break;
         case ' ':
-          player->pause(playing);
-          if (playing) {
-            move(0, 60);
-            PRINTF("[Paused]\n");
-            move(5, 0);
-          } else {
-            move(0, 60);
-            PRINTF("         \n");
-            move(5, 0);
-          }
-          playing = !playing;
+          player->pause(!player->paused());
+          move(0, 60);
+          PRINTF(player->paused() ? "[Paused]\n" : "\n");
+          move(5, 0);
           break;
       }
 #else

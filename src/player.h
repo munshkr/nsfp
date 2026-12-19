@@ -53,7 +53,10 @@ public:
   gme_info_t const &track_info() const { return *track_info_; }
 
   // Pause/resume playing current track.
-  void pause(int);
+  void pause(bool);
+
+  // True if playback is paused. Starting a track always unpauses it.
+  bool paused() const { return paused_; }
 
   // True if track ended
   bool track_ended() const;
@@ -76,7 +79,7 @@ public:
 private:
   Music_Emu *emu_;
   long sample_rate;
-  bool paused;
+  bool paused_;
   gme_info_t *track_info_;
   std::string filename_;
 

@@ -40,7 +40,7 @@ static void sound_cleanup();
 
 Player::Player() {
   emu_ = 0;
-  paused = false;
+  paused_ = false;
   track_info_ = nullptr;
 }
 
@@ -108,7 +108,7 @@ gme_err_t Player::start_track(int track, bool dry_run) {
       track_info_->length = (long)(2.5 * 60 * 1000);
     gme_set_fade(emu_, track_info_->length);
 
-    paused = false;
+    paused_ = false;
 
     if (!dry_run) {
       sound_start();
@@ -117,8 +117,8 @@ gme_err_t Player::start_track(int track, bool dry_run) {
   return 0;
 }
 
-void Player::pause(int b) {
-  paused = b;
+void Player::pause(bool b) {
+  paused_ = b;
   if (b)
     sound_stop();
   else
@@ -126,12 +126,12 @@ void Player::pause(int b) {
 }
 
 void Player::suspend() {
-  if (!paused)
+  if (!paused_)
     sound_stop();
 }
 
 void Player::resume() {
-  if (!paused)
+  if (!paused_)
     sound_start();
 }
 
