@@ -38,6 +38,8 @@ static void sound_start();
 static void sound_pause();
 static void sound_stop();
 static void sound_cleanup();
+static void sound_lock();
+static void sound_unlock();
 
 Player::Player() {
   emu_ = 0;
@@ -93,12 +95,12 @@ int Player::track_count() const { return emu_ ? gme_track_count(emu_) : false; }
 
 gme_err_t Player::start_track(int track, bool dry_run) {
   if (emu_) {
+    // Sound must not be running when operating on emulator
+    sound_stop();
+
     gme_free_info(track_info_);
     track_info_ = nullptr;
     NSFP_RETURN_ERR(gme_track_info(emu_, &track_info_, track));
-
-    // Sound must not be running when operating on emulator
-    sound_stop();
     NSFP_RETURN_ERR(gme_start_track(emu_, track));
 
     // Calculate track length
@@ -138,7 +140,14 @@ void Player::resume() {
 }
 
 bool Player::track_ended() const {
-  return emu_ ? gme_track_ended(emu_) : false;
+  if (!emu_)
+    return false;
+
+  // The audio thread may be playing the emulator at the same time
+  sound_lock();
+  bool ended = gme_track_ended(emu_);
+  sound_unlock();
+  return ended;
 }
 
 void Player::set_stereo_depth(double tempo) {
@@ -248,6 +257,17 @@ static void sound_stop() {
   sound_pause();
   if (audio_stream)
     SDL_ClearAudioStream(audio_stream);
+}
+
+// Block the audio callback while the emulator is accessed from another thread
+static void sound_lock() {
+  if (audio_stream)
+    SDL_LockAudioStream(audio_stream);
+}
+
+static void sound_unlock() {
+  if (audio_stream)
+    SDL_UnlockAudioStream(audio_stream);
 }
 
 static void sound_cleanup() {
