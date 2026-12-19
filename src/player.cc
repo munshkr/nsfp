@@ -75,14 +75,15 @@ gme_err_t Player::load_file(const string &path) {
 
   NSFP_RETURN_ERR(gme_open_file(path.c_str(), &emu_, sample_rate));
 
-  char m3u_path[256 + 5];
-  strncpy(m3u_path, path.c_str(), 256);
-  m3u_path[256] = 0;
-  char *p = strrchr(m3u_path, '.');
-  if (!p)
-    p = m3u_path + strlen(m3u_path);
-  strcpy(p, ".m3u");
-  if (gme_load_m3u(emu_, m3u_path)) {
+  // Load an optional playlist next to the file, replacing its extension
+  // (if any) with .m3u
+  string m3u_path = path;
+  size_t sep = m3u_path.find_last_of("/\\");
+  size_t dot = m3u_path.rfind('.');
+  if (dot != string::npos && (sep == string::npos || dot > sep))
+    m3u_path.erase(dot);
+  m3u_path += ".m3u";
+  if (gme_load_m3u(emu_, m3u_path.c_str())) {
   } // ignore error
 
   return 0;
