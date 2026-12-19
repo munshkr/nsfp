@@ -23,7 +23,10 @@
 #endif
 
 #ifdef CURSES
-#define PRINTF(...) printw(__VA_ARGS__)
+// Whether the ncurses screen is active. It is not used when only showing info,
+// so the output stays on the terminal after exiting.
+static bool use_curses = false;
+#define PRINTF(...) (use_curses ? printw(__VA_ARGS__) : printf(__VA_ARGS__))
 #else
 #define PRINTF(...) printf(__VA_ARGS__)
 #endif
@@ -35,7 +38,8 @@ using namespace std;
 
 void start_track(Player *player, int track, bool dry_run = false) {
 #ifdef CURSES
-  move(0, 0);
+  if (use_curses)
+    move(0, 0);
 #endif
 
   // Start first track
@@ -79,8 +83,10 @@ void start_track(Player *player, int track, bool dry_run = false) {
   PRINTF("%s\n\n", title);
 
 #ifdef CURSES
-  move(5, 0);
-  refresh();
+  if (use_curses) {
+    move(5, 0);
+    refresh();
+  }
 #endif
 }
 
@@ -155,10 +161,13 @@ int main(int argc, const char *argv[]) {
     //
 
 #ifdef CURSES
-    initscr();
-    noecho();
-    keypad(stdscr, TRUE);
-    timeout(1000);
+    use_curses = !show_info;
+    if (use_curses) {
+      initscr();
+      noecho();
+      keypad(stdscr, TRUE);
+      timeout(1000);
+    }
 
     bool playing = true;
 #endif
@@ -225,7 +234,8 @@ int main(int argc, const char *argv[]) {
     delete player;
 
 #ifdef CURSES
-    endwin();
+    if (use_curses)
+      endwin();
 #endif
 
     return 0;
