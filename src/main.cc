@@ -15,6 +15,8 @@
  */
 
 #include <SDL3/SDL.h>
+#include <cstdio>
+#include <cstring>
 #include <iostream>
 #include <string>
 
@@ -140,10 +142,6 @@ int main(int argc, const char *argv[]) {
 
     // Create player
     Player *player = new Player;
-    if (!player) {
-      cerr << "Out of memory" << endl;
-      return 1;
-    }
 
     // Initialize
     if (auto err = player->init()) {

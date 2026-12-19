@@ -15,7 +15,6 @@
  */
 
 #include "player.h"
-#include <cstring>
 #include <string>
 
 using namespace std;
@@ -91,7 +90,7 @@ gme_err_t Player::load_file(const string &path) {
   return 0;
 }
 
-int Player::track_count() const { return emu_ ? gme_track_count(emu_) : false; }
+int Player::track_count() const { return emu_ ? gme_track_count(emu_) : 0; }
 
 gme_err_t Player::start_track(int track, bool dry_run) {
   if (emu_) {
