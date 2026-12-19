@@ -169,6 +169,7 @@ int main(int argc, const char *argv[]) {
     use_curses = !show_info;
     if (use_curses) {
       initscr();
+      cbreak();
       noecho();
       keypad(stdscr, TRUE);
       timeout(1000);
